@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123c36">
+<title>My Fitness Journey</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: #edf5f1;
+  color: #173c35;
+  margin: 0;
+}
+
+header {
+  background: #123c36;
+  color: white;
+  text-align: center;
+  padding: 25px 15px;
+}
+
+header h1 { margin-bottom: 8px; }
+
+main {
+  max-width: 600px;
+  margin: auto;
+  padding: 15px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  margin-bottom: 15px;
+  border-radius: 15px;
+  box-shadow: 0 2px 8px #00000012;
+}
+
+h2 { color: #137c64; }
+
+button {
+  background: #137c64;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 5px 0;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+input[type="number"] {
+  width: 85px;
+  padding: 10px;
+  margin: 5px;
+  border: 1px solid #aaa;
+  border-radius: 8px;
+}
+
+.task {
+  display: block;
+  padding: 12px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.task input {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+
+.progress {
+  background: #ddd;
+  height: 15px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  background: #19a782;
+  height: 100%;
+  width: 0%;
+}
+
+small { color: #60756d; }
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #60756d;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>💪 My Fitness Journey</h1>
+<p>One day at a time. You've got this!</p>
+</header>
+
+<main>
+
+<div class="card">
+<h2>🎯 My Goals</h2>
+<p>Starting weight: <b>19 stone</b></p>
+<p>First goal: <b>18 stone</b></p>
+<p>Next goal: <b>17 stone</b></p>
+<p>Long-term goal: A healthier weight and waistline.</p>
+</div>
+
+<div class="card">
+<h2>✅ Today's Checklist</h2>
+<div id="checklist"></div>
+<p id="progressText"></p>
+<div class="progress">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+</div>
+
+<div class="card">
+<h2>🏋️ Home Workout</h2>
+<p><b>Weeks 1–2:</b></p>
+<ul>
+<li>Walk 15–20 minutes</li>
+<li>10 chair squats</li>
+<li>10 wall push-ups</li>
+<li>2 minutes marching on the spot</li>
+</ul>
+<p>Complete two rounds of the strength exercises,
+three days per week.</p>
+
+<p><b>Weeks 3–4:</b></p>
+<ul>
+<li>Walk 25–30 minutes</li>
+<li>15 chair squats</li>
+<li>12 wall push-ups</li>
+<li>10 standing knee raises per side</li>
+</ul>
+<p>Build up gradually and rest when needed.</p>
+</div>
+
+<div class="card">
+<h2>⚖️ Weight Tracker</h2>
+
+<p>Enter your current weight:</p>
+
+<label>Stone:
+<input type="number" id="stone" value="19" min="1">
+</label>
+
+<label>Pounds:
+<input type="number" id="pounds" value="0"
+min="0" max="13">
+</label>
+
+<br>
+<button onclick="saveWeight()">Save Weight</button>
+
+<p id="weightResult"></p>
+<h3>Weight History</h3>
+<div id="weightHistory"></div>
+</div>
+
+<div class="card">
+<h2>📏 Waist Tracker</h2>
+
+<p>Measure your waist in centimetres.</p>
+
+<input type="number" id="waist"
+placeholder="Waist (cm)" min="30" max="250">
+
+<button onclick="saveWaist()">Save Measurement</button>
+
+<p id="waistResult"></p>
+<div id="waistHistory"></div>
+</div>
+
+<div class="card">
+<h2>🥗 Healthy Eating Checklist</h2>
+<ul>
+<li>Include protein with your meals.</li>
+<li>Eat fruit and vegetables daily.</li>
+<li>Choose water instead of sugary drinks.</li>
+<li>Keep portions manageable.</li>
+<li>Avoid crash diets and skipping meals.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>🏆 Weight Milestones</h2>
+<div id="milestones"></div>
+</div>
+
+<div class="card">
+<h2>💾 Backup My Progress</h2>
+<p>Your progress is stored on this device.</p>
+<button onclick="exportData()">Download Backup</button>
+<p><small>Clearing browser data may erase your progress.</small></p>
+</div>
+
+<div class="card">
+<h2>❤️ Remember</h2>
+<p>
+Healthy weight loss is usually gradual.
+Aim for sustainable progress rather than
+trying to lose weight as quickly as possible.
+</p>
+<p>
+Consider arranging a GP health check
+before significantly increasing exercise.
+</p>
+</div>
+
+</main>
+
+<footer>
+My Fitness Journey 💚
+</footer>
+
+<script>
+const KEY = "myFitnessJourney";
+
+let data;
+
+try {
+  data = JSON.parse(localStorage.getItem(KEY)) || {};
+} catch {
+  data = {};
+}
+
+data.checklists ||= {};
+data.weights ||= [];
+data.waists ||= [];
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(data));
+}
+
+function today() {
+  return new Date().toLocaleDateString("en-CA");
+}
+
+const tasks = [
+  "Complete my daily walk",
+  "Drink water instead of sugary drinks",
+  "Eat fruit or vegetables",
+  "Eat balanced meals",
+  "Get enough sleep"
+];
+
+function renderChecklist() {
+  const date = today();
+  const completed = data.checklists[date] || {};
+
+  const container = document.getElementById("checklist");
+  container.innerHTML = "";
+
+  tasks.forEach((task, index) => {
+    const label = document.createElement("label");
+    label.className = "task";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = !!completed[index];
+
+    checkbox.addEventListener("change", () => {
+      data.checklists[date] ||= {};
+      data.checklists[date][index] = checkbox.checked;
+      save();
+      renderChecklist();
+    });
+
+    label.appendChild(checkbox);
+    label.append(" " + task);
+    container.appendChild(label);
+  });
+
+  const count = tasks.filter(
+    (_, index) => completed[index]
+  ).length;
+
+  document.getElementById("progressText").textContent =
+    count + " of " + tasks.length + " completed";
+
+  document.getElementById("progressBar").style.width =
+    (count / tasks.length * 100) + "%";
+}
+
+function saveWeight() {
+  const stone = Number(document.getElementById("stone").value);
+  const pounds = Number(document.getElementById("pounds").value);
+
+  if (
+    !Number.isInteger(stone) ||
+    !Number.isInteger(pounds) ||
+    stone < 1 ||
+    pounds < 0 ||
+    pounds > 13
+  ) {
+    alert("Please enter valid stone and pounds.");
+    return;
+  }
+
+  data.weights.push({
+    date: today(),
+    totalPounds: stone * 14 + pounds
+  });
+
+  save();
+  renderWeight();
+  renderMilestones();
+}
+
+function renderWeight() {
+  const latest = data.weights.at(-1);
+
+  if (latest) {
+    const stone = Math.floor(latest.totalPounds / 14);
+    const pounds = latest.totalPounds % 14;
+
+    document.getElementById("weightResult").textContent =
+      "Latest weight: " + stone + " st " + pounds + " lb";
+  }
+
+  document.getElementById("weightHistory").innerHTML =
+    data.weights.slice(-5).reverse().map(entry => {
+      const stone = Math.floor(entry.totalPounds / 14);
+      const pounds = entry.totalPounds % 14;
+
+      return "<p>" + entry.date + ": " +
+        stone + " st " + pounds + " lb</p>";
+    }).join("");
+}
+
+function saveWaist() {
+  const waist = Number(document.getElementById("waist").value);
+
+  if (!Number.isFinite(waist) || waist < 30 || waist > 250) {
+    alert("Please enter a valid waist measurement.");
+    return;
+  }
+
+  data.waists.push({
+    date: today(),
+    measurement: waist
+  });
+
+  save();
+  renderWaist();
+}
+
+function renderWaist() {
+  const latest = data.waists.at(-1);
+
+  if (latest) {
+    document.getElementById("waistResult").textContent =
+      "Latest measurement: " + latest.measurement + " cm";
+  }
+
+  document.getElementById("waistHistory").innerHTML =
+    data.waists.slice(-5).reverse().map(entry =>
+      "<p>" + entry.date + ": " +
+      entry.measurement + " cm</p>"
+    ).join("");
+}
+
+function renderMilestones() {
+  const latest = data.weights.at(-1);
+  const targets = [18, 17, 16, 15, 14];
+
+  document.getElementById("milestones").innerHTML =
+    targets.map(target => {
+      const achieved = latest &&
+        latest.totalPounds <= target * 14;
+
+      return "<p>" +
+        (achieved ? "✅" : "⬜") +
+        " Reach " + target + " stone</p>";
+    }).join("");
+}
+
+function exportData() {
+  const blob = new Blob(
+    [JSON.stringify(data, null, 2)],
+    { type: "application/json" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "my-fitness-backup.json";
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+
+renderChecklist();
+renderWeight();
+renderWaist();
+renderMilestones();
+</script>
+
+</body>
+</html>
